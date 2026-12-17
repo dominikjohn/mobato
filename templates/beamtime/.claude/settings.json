@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Bash(mobato validate:*)",
+      "Bash(mobato background:*)",
+      "Bash(mobato focus:*)",
+      "Bash(mobato chain:*)",
+      "Bash(mobato config-set:*)",
+      "Bash(mobato scans:*)",
+      "Bash(mobato provenance:*)",
+      "Bash(mobato info:*)",
+      "Bash(squeue:*)",
+      "Bash(sacct:*)",
+      "Bash(tail:*)",
+      "Bash(ls:*)"
+    ],
+    "deny": [
+      "Bash(rm:*)",
+      "Bash(mobato clean:*)",
+      "Bash(scancel:*)",
+      "Edit",
+      "Write"
+    ]
+  }
+}

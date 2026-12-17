@@ -1,0 +1,14 @@
+.idea/
+PACKAGES_TO_MERGE/
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+mobato_golden*/
+.venv/
+kernels/
+

@@ -1,0 +1,65 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mobato"
+version = "0.1"
+description = "Modulation-based X-ray tomography toolbox"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Dominik John" }]
+
+# Kept deliberately thin so the package imports, and the test suite runs,
+# anywhere - including a laptop with no beamline stack installed. Anything
+# heavy, platform-specific, or cluster-only is an extra.
+dependencies = [
+    "numpy>=1.23",
+    "scipy>=1.9",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+tiff = ["tifffile>=2022.8.12"]
+hdf5 = ["h5py>=3.7"]
+umpa = ["UMPA"]
+# MIST runs the vendored published script, which needs scipy for its
+# filters and Pillow for the TIFFs it writes.
+mist = ["scipy>=1.9", "Pillow>=9.0"]
+# P10 Eiger frames are bitshuffle/LZ4 compressed.
+p10 = ["mobato[hdf5]", "hdf5plugin>=4.0"]
+astra = ["astra-toolbox"]
+ray = ["ray>=2.0"]
+viz = ["matplotlib>=3.6"]
+notebook = ["mobato[viz]", "jupyterlab", "ipywidgets"]
+# The Qt windows (`./mobato`). PyQt5 runs over remote X on the Maxwell
+# display nodes; qtpy also takes PySide6 or PyQt6 if installed instead.
+gui = ["qtpy>=2.0", "PyQt5>=5.15", "qtawesome>=1.2"]
+# delta and beta of stains and bulk materials for the Paganin filter.
+optics = ["xraylib>=4.1"]
+dev = ["pytest>=7.0", "pytest-cov"]
+# Everything needed to actually process a DESY scan on the cluster.
+desy = ["mobato[tiff,hdf5,umpa,ray]"]
+
+[project.scripts]
+mobato = "mobato.cli.__main__:main"
+
+# Loaders and retrieval backends ship as entry points, so a third party can
+# add a beamline or an algorithm from their own package. Beamtime drop-in
+# files are handled separately by the registry (see loaders/registry.py).
+[project.entry-points."mobato.loaders"]
+# populated as loaders land
+
+[project.entry-points."mobato.retrieval"]
+# populated as backends land
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mobato"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["error::DeprecationWarning"]
+markers = [
+    "golden: runs against the real beamline fixture; skipped when it is absent",
+]

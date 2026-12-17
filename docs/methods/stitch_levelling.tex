@@ -1,0 +1,80 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\begin{document}
+\section*{Stitching and integration of offset-scan differential phase (mobato a8e38de)}
+
+\subsection*{Overlap levelling of stitched $\partial_x$ projections}
+
+For one detector row, after levelling each half by its outer air strip, the joined row has
+$W$ columns: the left-only part $x < s$ (from the left half $L$), the overlap $s \le x < e$,
+and the right-only part $x \ge e$ (from the right half $R$). Each half carries the true
+gradient $g(x)$ plus an unknown constant per row,
+\begin{equation}
+  R(x) = g(x) + b_R, \qquad L(x) = g(x) + b_L .
+\end{equation}
+The joined row is
+\begin{equation}
+  J(x) =
+  \begin{cases}
+    L(x), & x < s,\\
+    \bigl(1 - w(x)\bigr)\,L(x) + w(x)\,R(x), & s \le x < e,\\
+    R(x), & x \ge e,
+  \end{cases}
+\end{equation}
+with $w(x) = \tfrac12$ (averaged) or a linear ramp from $0$ to $1$ (blended). With
+$d = b_R - b_L$, it therefore carries the offset
+\begin{equation}
+  \varepsilon(x) =
+  \begin{cases}
+    b_L, & x < s,\\
+    b_L + w(x)\,d, & s \le x < e,\\
+    b_L + d, & x \ge e.
+  \end{cases}
+\end{equation}
+
+\paragraph{Agreement in the overlap.} In the overlap $R - L = d$, independent of the sample:
+\begin{equation}
+  d = \operatorname*{median}_{s \le x < e} \bigl[ R(x) - L(x) \bigr],
+\end{equation}
+followed by a running median of $d$ over 101 rows.
+
+\paragraph{Zero row sum.} Both outer edges are air, so the phase vanishes at both ends of the row:
+\begin{equation}
+  \sum_{x=0}^{W-1} g(x) = \Phi(\text{right end}) - \Phi(\text{left end}) = 0 .
+\end{equation}
+Requiring $\sum_x \bigl[ J(x) - \varepsilon(x) \bigr] = 0$ gives
+\begin{equation}
+  \sum_x J(x) = W\, b_L + d \Bigl[ (W - e) + \sum_{s \le x < e} w(x) \Bigr],
+\end{equation}
+hence
+\begin{equation}
+  b_L = \frac{1}{W} \Bigl( \sum_x J(x) - d \Bigl[ (W - e) + \sum_{s \le x < e} w(x) \Bigr] \Bigr),
+  \qquad b_R = b_L + d .
+\end{equation}
+
+\paragraph{Result.} The levelled row is
+\begin{equation}
+  J'(x) = J(x) - \varepsilon(x), \qquad \sum_x J'(x) = 0 .
+\end{equation}
+For an axis on the right, both halves are flipped (and $\partial_x$ negated), joined with
+the axis on the left, and flipped back; both conditions are invariant under this.
+
+\subsection*{Row low-pass of the integrated phase}
+
+With $\Phi_{2D}$ the Fourier integration of $(\partial_x, \partial_y)$ and the row integral
+\begin{equation}
+  \Phi_{\mathrm{row}}(x,y) = \sum_{x' \le x} J'(x',y) - \ell(x,y),
+\end{equation}
+where $\ell$ is the line through the mean of $\sum_{x' \le x} J'$ over the outer air
+columns $5 \le x < 100$ and $W-100 \le x < W-5$, the phase is
+\begin{equation}
+  \Phi = G_\sigma * \Phi_{\mathrm{row}} + \bigl( \Phi_{2D} - G_\sigma * \Phi_{2D} \bigr),
+  \qquad \sigma = 80~\text{px},
+\end{equation}
+with $G_\sigma$ a 2D Gaussian of standard deviation $\sigma$.
+\end{document}

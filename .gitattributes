@@ -1,0 +1,4 @@
+# The published MIST script (Alloo et al.), vendored unmodified. Its CRLF line
+# endings are part of the file as released; normalising them would make the
+# copy no longer byte-identical to the published one.
+src/mobato/retrieval/vendor/* -text

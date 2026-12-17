@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Starts a mobato GUI from this checkout: ./mobato [app] [beamtime]
+# `./mobato --help` lists the apps. The interpreter is $MOBATO_PYTHON if set,
+# else the Maxwell environment, else python3 on PATH.
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+maxwell=/asap3/petra3/gpfs/common/p05/micro_phase/mobato/bin/python
+
+if [[ -n "${MOBATO_PYTHON:-}" ]]; then
+    python="$MOBATO_PYTHON"
+elif [[ -x "$maxwell" ]]; then
+    python="$maxwell"
+else
+    python="$(command -v python3)"
+fi
+
+# This checkout's code, ahead of any installed copy.
+export PYTHONPATH="$here/src${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONNOUSERSITE=1
+exec "$python" -m mobato.gui "$@"
